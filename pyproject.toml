@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "evalops-anthropic"
+version = "0.1.0"
+description = "Drop-in Anthropic SDK shim for EvalOps llm-gateway routing"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "anthropic>=0.40.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/evalops_anthropic"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
