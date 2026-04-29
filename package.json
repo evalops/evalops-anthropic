@@ -3,6 +3,14 @@
   "version": "0.2.0",
   "description": "Drop-in Anthropic SDK shim for EvalOps llm-gateway routing",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evalops/evalops-anthropic.git"
+  },
+  "bugs": {
+    "url": "https://github.com/evalops/evalops-anthropic/issues"
+  },
+  "homepage": "https://github.com/evalops/evalops-anthropic#readme",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -12,8 +20,10 @@
     }
   },
   "files": [
-    "dist",
-    "README.md"
+    "dist/index.js",
+    "dist/index.d.ts",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

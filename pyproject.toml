@@ -12,6 +12,12 @@ dependencies = [
   "anthropic>=0.40.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/evalops/evalops-anthropic"
+Repository = "https://github.com/evalops/evalops-anthropic"
+Changelog = "https://github.com/evalops/evalops-anthropic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/evalops/evalops-anthropic/issues"
+
 [project.optional-dependencies]
 test = [
   "pytest>=8.0.0",
