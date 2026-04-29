@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/evalops/evalops-anthropic/compare/anthropic-v0.2.1...anthropic-v0.2.2) (2026-04-29)
+
+
+### Bug Fixes
+
+* remove internal references from public docs ([ad9f4dc](https://github.com/evalops/evalops-anthropic/commit/ad9f4dcd466dd5677070cae3dea22684df21f053))
+
 ## [0.2.1](https://github.com/evalops/evalops-anthropic/compare/anthropic-v0.2.0...anthropic-v0.2.1) (2026-04-29)
 
 
