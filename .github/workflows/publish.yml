@@ -1,0 +1,132 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref to publish"
+        required: false
+        default: "main"
+      publish_npm:
+        description: "Publish @evalops/anthropic to npm"
+        required: true
+        default: true
+        type: boolean
+      publish_pypi:
+        description: "Publish evalops-anthropic to PyPI"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-${{ github.event_name == 'release' && github.event.release.tag_name || github.event.inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    if: github.event_name == 'release' || inputs.publish_npm
+    runs-on: ubuntu-latest
+    env:
+      HAS_NPM_PUBLISH_NPMRC: ${{ secrets.NPM_PUBLISH_NPMRC != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.event.inputs.ref || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - id: package
+        run: |
+          name="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - id: exists
+        run: |
+          if npm view "${{ steps.package.outputs.name }}@${{ steps.package.outputs.version }}" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - id: pack
+        run: |
+          pack_json="$(npm pack --json)"
+          echo "$pack_json"
+          echo "tarball=$(echo "$pack_json" | jq -r '.[0].filename')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-tarball-${{ steps.package.outputs.version }}
+          path: ${{ steps.pack.outputs.tarball }}
+
+      - if: steps.exists.outputs.published == 'false' && env.HAS_NPM_PUBLISH_NPMRC == 'true'
+        name: Write npm credentials
+        env:
+          NPM_PUBLISH_NPMRC: ${{ secrets.NPM_PUBLISH_NPMRC }}
+        run: |
+          printf '%s\n' "$NPM_PUBLISH_NPMRC" > "$HOME/.npmrc"
+          chmod 0600 "$HOME/.npmrc"
+
+      - if: steps.exists.outputs.published == 'false' && env.HAS_NPM_PUBLISH_NPMRC == 'true'
+        name: Publish to npm
+        run: npm publish "${{ steps.pack.outputs.tarball }}" --access public
+
+      - if: steps.exists.outputs.published == 'false' && env.HAS_NPM_PUBLISH_NPMRC != 'true'
+        run: |
+          echo "NPM_PUBLISH_NPMRC is not configured; uploaded tarball but skipped npm publish." >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.exists.outputs.published == 'true'
+        run: |
+          echo "${{ steps.package.outputs.name }}@${{ steps.package.outputs.version }} is already published; skipping npm publish." >> "$GITHUB_STEP_SUMMARY"
+
+  pypi:
+    if: github.event_name == 'release' || inputs.publish_pypi
+    runs-on: ubuntu-latest
+    env:
+      HAS_PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.event.inputs.ref || github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: python -m pip install --upgrade build
+      - run: python -m pip install -e ".[test]"
+      - run: pytest
+      - run: python -m build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/*
+
+      - if: env.HAS_PYPI_API_TOKEN == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
+
+      - if: env.HAS_PYPI_API_TOKEN != 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
