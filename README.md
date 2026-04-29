@@ -4,9 +4,8 @@ Drop-in Anthropic SDK shim for stamping EvalOps organization scope, principal
 attribution, trace IDs, and provider references onto Anthropic-compatible
 requests.
 
-This package is part of the G1 shim wedge from `evalops/platform#1133`. It
-establishes the package and conformance surface while `llm-gateway` grows
-Anthropic-native endpoint coverage.
+This package wraps the official Anthropic SDKs so teams can route model calls
+through EvalOps with minimal code changes.
 
 ## Python
 
@@ -65,10 +64,8 @@ const message = await client.messages.create(
 - `EVALOPS_PROVIDER_CREDENTIAL_NAME`: optional provider ref credential name.
 - `EVALOPS_PROVIDER_TEAM_ID`: optional provider ref team ID.
 
-## Gateway Status
+## Provider References
 
-`llm-gateway` currently exposes OpenAI-compatible `/v1/chat/completions` and
-`/v1/responses`. This shim ships the package contract and conformance helpers
-for the Anthropic adapter; full import-only parity depends on gateway-side
-Anthropic endpoint support.
-
+Use `with_provider_ref` or `withProviderRef` when a request should select a
+specific provider credential. Organizations with default provider routing can
+omit the helper and keep the vendor SDK call shape.
