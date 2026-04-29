@@ -1,6 +1,6 @@
 {
   "name": "@evalops/anthropic",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Drop-in Anthropic SDK shim for EvalOps llm-gateway routing",
   "type": "module",
   "repository": {
