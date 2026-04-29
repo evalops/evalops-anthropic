@@ -22,7 +22,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: publish-${{ github.event_name == 'release' && github.event.release.tag_name || github.event.inputs.ref || github.ref }}
@@ -118,8 +117,10 @@ jobs:
   pypi:
     if: github.event_name == 'release' || inputs.publish_pypi
     runs-on: ubuntu-latest
-    env:
-      HAS_PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN != '' }}
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -154,19 +155,11 @@ jobs:
           name: pypi-dist
           path: dist/*
 
-      - if: env.HAS_PYPI_API_TOKEN == 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          skip-existing: true
-
-      - if: env.HAS_PYPI_API_TOKEN != 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true
 
-      - if: env.HAS_PYPI_API_TOKEN == 'true'
-        name: Verify PyPI registry
+      - name: Verify PyPI registry
         run: |
           for attempt in 1 2 3 4 5 6; do
             echo "Checking PyPI for ${{ steps.package.outputs.name }}==${{ steps.package.outputs.version }} (attempt $attempt)."
