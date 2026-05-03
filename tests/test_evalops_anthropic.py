@@ -7,10 +7,18 @@ def test_headers_stamp_org_and_principal() -> None:
     assert build_evalops_headers(
         organization_id="org_123",
         principal="user:ada",
+        team_id="team_platform",
+        workload="maestro-coding-session",
+        session_id="sess_123",
+        evidence_id="evt_456",
     ) == {
         "X-Organization-ID": "org_123",
         "X-EvalOps-Organization-ID": "org_123",
         "X-EvalOps-Principal": "user:ada",
+        "X-EvalOps-Team-ID": "team_platform",
+        "X-EvalOps-Workload": "maestro-coding-session",
+        "X-EvalOps-Session-ID": "sess_123",
+        "X-EvalOps-Evidence-ID": "evt_456",
     }
 
 
@@ -33,4 +41,3 @@ def test_with_provider_ref_does_not_mutate_input(monkeypatch: pytest.MonkeyPatch
         "environment": "prod",
     }
     assert "provider_ref" not in body
-

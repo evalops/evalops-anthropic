@@ -13,6 +13,10 @@ export type EvalOpsHeaderOptions = {
   organizationId?: string;
   principal?: string;
   traceId?: string;
+  teamId?: string;
+  workload?: string;
+  sessionId?: string;
+  evidenceId?: string;
   defaultHeaders?: Record<string, string>;
 };
 
@@ -57,6 +61,26 @@ export function buildEvalOpsHeaders(options: EvalOpsHeaderOptions = {}): Record<
     headers["X-EvalOps-Trace-ID"] = traceId;
   }
 
+  const teamId = firstValue(options.teamId, readEnv("EVALOPS_TEAM_ID"));
+  if (teamId) {
+    headers["X-EvalOps-Team-ID"] = teamId;
+  }
+
+  const workload = firstValue(options.workload, readEnv("EVALOPS_WORKLOAD"));
+  if (workload) {
+    headers["X-EvalOps-Workload"] = workload;
+  }
+
+  const sessionId = firstValue(options.sessionId, readEnv("EVALOPS_SESSION_ID"));
+  if (sessionId) {
+    headers["X-EvalOps-Session-ID"] = sessionId;
+  }
+
+  const evidenceId = firstValue(options.evidenceId, readEnv("EVALOPS_EVIDENCE_ID"));
+  if (evidenceId) {
+    headers["X-EvalOps-Evidence-ID"] = evidenceId;
+  }
+
   return headers;
 }
 
@@ -79,6 +103,10 @@ export class EvalOpsAnthropic extends AnthropicBase {
       organizationId,
       principal,
       traceId,
+      teamId,
+      workload,
+      sessionId,
+      evidenceId,
       evalopsApiKey,
       evalopsBaseURL,
       providerRef: providerRefOption,
@@ -102,6 +130,10 @@ export class EvalOpsAnthropic extends AnthropicBase {
       organizationId,
       principal,
       traceId,
+      teamId,
+      workload,
+      sessionId,
+      evidenceId,
       defaultHeaders: defaultHeaderOption,
     });
     const providerRef = buildProviderRef(providerRefOption);

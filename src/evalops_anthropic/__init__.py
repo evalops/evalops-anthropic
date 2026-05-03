@@ -21,6 +21,10 @@ def build_evalops_headers(
     organization_id: str | None = None,
     principal: str | None = None,
     trace_id: str | None = None,
+    team_id: str | None = None,
+    workload: str | None = None,
+    session_id: str | None = None,
+    evidence_id: str | None = None,
     default_headers: Mapping[str, str] | None = None,
 ) -> dict[str, str]:
     org_id = _first_value(
@@ -42,6 +46,22 @@ def build_evalops_headers(
     resolved_trace_id = _first_value(trace_id, os.getenv("EVALOPS_TRACE_ID"))
     if resolved_trace_id:
         headers["X-EvalOps-Trace-ID"] = resolved_trace_id
+
+    resolved_team_id = _first_value(team_id, os.getenv("EVALOPS_TEAM_ID"))
+    if resolved_team_id:
+        headers["X-EvalOps-Team-ID"] = resolved_team_id
+
+    resolved_workload = _first_value(workload, os.getenv("EVALOPS_WORKLOAD"))
+    if resolved_workload:
+        headers["X-EvalOps-Workload"] = resolved_workload
+
+    resolved_session_id = _first_value(session_id, os.getenv("EVALOPS_SESSION_ID"))
+    if resolved_session_id:
+        headers["X-EvalOps-Session-ID"] = resolved_session_id
+
+    resolved_evidence_id = _first_value(evidence_id, os.getenv("EVALOPS_EVIDENCE_ID"))
+    if resolved_evidence_id:
+        headers["X-EvalOps-Evidence-ID"] = resolved_evidence_id
 
     return headers
 
@@ -81,6 +101,10 @@ class Anthropic(_EvalOpsMixin, _Anthropic):
         organization_id: str | None = None,
         principal: str | None = None,
         trace_id: str | None = None,
+        team_id: str | None = None,
+        workload: str | None = None,
+        session_id: str | None = None,
+        evidence_id: str | None = None,
         evalops_base_url: str | None = None,
         provider_ref: Mapping[str, str] | None = None,
         default_headers: MutableMapping[str, str] | None = None,
@@ -98,6 +122,10 @@ class Anthropic(_EvalOpsMixin, _Anthropic):
                 organization_id=organization_id,
                 principal=principal,
                 trace_id=trace_id,
+                team_id=team_id,
+                workload=workload,
+                session_id=session_id,
+                evidence_id=evidence_id,
                 default_headers=default_headers,
             ),
             **kwargs,
@@ -111,6 +139,10 @@ class AsyncAnthropic(_EvalOpsMixin, _AsyncAnthropic):
         organization_id: str | None = None,
         principal: str | None = None,
         trace_id: str | None = None,
+        team_id: str | None = None,
+        workload: str | None = None,
+        session_id: str | None = None,
+        evidence_id: str | None = None,
         evalops_base_url: str | None = None,
         provider_ref: Mapping[str, str] | None = None,
         default_headers: MutableMapping[str, str] | None = None,
@@ -128,6 +160,10 @@ class AsyncAnthropic(_EvalOpsMixin, _AsyncAnthropic):
                 organization_id=organization_id,
                 principal=principal,
                 trace_id=trace_id,
+                team_id=team_id,
+                workload=workload,
+                session_id=session_id,
+                evidence_id=evidence_id,
                 default_headers=default_headers,
             ),
             **kwargs,
@@ -141,4 +177,3 @@ __all__ = [
     "build_evalops_headers",
     "build_provider_ref",
 ]
-

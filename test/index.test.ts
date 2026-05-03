@@ -3,10 +3,21 @@ import { Anthropic, buildEvalOpsHeaders, buildProviderRef } from "../src/index";
 
 describe("evalops-anthropic", () => {
   it("stamps both current and future org headers", () => {
-    expect(buildEvalOpsHeaders({ organizationId: "org_123", principal: "user:ada" })).toMatchObject({
+    expect(buildEvalOpsHeaders({
+      organizationId: "org_123",
+      principal: "user:ada",
+      teamId: "team_platform",
+      workload: "maestro-coding-session",
+      sessionId: "sess_123",
+      evidenceId: "evt_456",
+    })).toMatchObject({
       "X-Organization-ID": "org_123",
       "X-EvalOps-Organization-ID": "org_123",
       "X-EvalOps-Principal": "user:ada",
+      "X-EvalOps-Team-ID": "team_platform",
+      "X-EvalOps-Workload": "maestro-coding-session",
+      "X-EvalOps-Session-ID": "sess_123",
+      "X-EvalOps-Evidence-ID": "evt_456",
     });
   });
 
@@ -29,4 +40,3 @@ describe("evalops-anthropic", () => {
     expect(body).not.toHaveProperty("provider_ref");
   });
 });
-
