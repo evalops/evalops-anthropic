@@ -71,6 +71,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 14
           name: npm-tarball-${{ steps.package.outputs.version }}
           path: ${{ steps.pack.outputs.tarball }}
 
@@ -152,6 +153,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 14
           name: pypi-dist
           path: dist/*
 
